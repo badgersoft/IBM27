@@ -4,6 +4,20 @@ Every build bumps the last number of the version while the game is a
 prototype. The version lives in `project.godot` (`application/config/version`)
 and is shown on the main menu.
 
+## 0.1.59
+
+* Popularity and fans (TODO 3; scripts/world/fans.gd). Every boxer has a
+  fan base (the champion of a new world about 600K, the bottom man about
+  1K, the player's boxer 300; new prospects 400 - 1,500). Wins grow it
+  (8%, 14% by knockout, plus 40% for winning a title), exciting fights
+  (8+) add 10% for both men and dull ones (under 4) cost 5%, a defeat
+  costs 10%, and it fades 1% in a month without a fight. Fame (a log scale
+  from 1K to 1M fans) makes purses up to 30% bigger, the crowd up to 4 dB
+  louder, and for the player more sponsor offers and up to 50% more pay.
+  Shown on the career page (under OVERALL), in the news after each of his
+  fights, and on every profile ("MIDDLEWEIGHT - 1 OF 30 - 600K FANS").
+  Older saves get fan bases by standing when loaded.
+
 ## 0.1.58
 
 * Mandatory challengers (TODO 4). Each champion's mandatory challenger is

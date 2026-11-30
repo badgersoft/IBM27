@@ -142,6 +142,12 @@ func crowd_start(venue_id: int) -> void:
 		_crowd_player.play()
 
 
+## A bigger crowd for famous men (Fans.crowd_db): [param db] louder.
+func crowd_boost(db: float) -> void:
+	_crowd_player.volume_db += db
+	_venue_db += db
+
+
 func crowd_stop() -> void:
 	_pending.clear()
 	_crowd_player.stop()

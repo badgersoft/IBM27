@@ -90,6 +90,9 @@ const STYLE_BLURBS: Array[String] = [
 
 @export var style: Style = Style.BOXER
 @export var special: Special = Special.NONE
+## His fan base, in people (Fans): bigger purses, louder crowds, better
+## sponsors. 0 until given one (older saves).
+@export var fans: int = 0
 ## His special punch (PunchTypes.Type.OVERHAND or WINDMILL), or -1 for none.
 ## Only a few boxers have one.
 @export var special_punch: int = -1

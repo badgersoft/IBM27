@@ -126,6 +126,7 @@ func _ready() -> void:
 	_sync_rigs()
 	_refresh_hud()
 	Sfx.crowd_start(GameState.venue_id)
+	Sfx.crowd_boost(Fans.crowd_db(sim.red.data, sim.blue.data))
 
 	if GameState.options.has("capture"):
 		_run_capture()

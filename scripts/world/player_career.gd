@@ -239,7 +239,7 @@ func market_value(rankings: Rankings) -> float:
 	var place := 1.0 - rankings.index_of(boxer) / float(maxi(rankings.size() - 1, 1))
 	var record := float(boxer.wins) / (boxer.total_fights() + 3.0)
 	var ability := clampf((boxer.overall() - 30.0) / 60.0, 0.0, 1.0)
-	return clampf(0.6 * place + 0.25 * record + 0.15 * ability, 0.0, 1.0)
+	return clampf(0.45 * place + 0.2 * record + 0.1 * ability + 0.25 * Fans.fame(boxer), 0.0, 1.0)
 
 
 func _new_sponsor_offers(season: Season) -> void:
@@ -267,7 +267,7 @@ func _new_sponsor_offers(season: Season) -> void:
 		var length := _rng.randi_range(0, SPONSOR_MONTHS.size() - 1)
 		sponsor_offers.append({
 			"name": pick["name"], "tier": tier, "months": SPONSOR_MONTHS[length],
-			"pay": maxi(roundi(base * SPONSOR_SCALE[length] / 100.0) * 100, 100),
+			"pay": maxi(roundi(base * SPONSOR_SCALE[length] * (1.0 + Fans.SPONSOR_BONUS * Fans.fame(boxer)) / 100.0) * 100, 100),
 		})
 	if count > 0:
 		_log("%d SPONSOR OFFER%s IN - SEE FACILITIES." % [count, "S" if count > 1 else ""])
@@ -361,7 +361,7 @@ func live_requests(season: Season) -> Array[BoxerData]:
 func usual_purse(season: Season, other: BoxerData) -> int:
 	var table := season.rankings_of(boxer)
 	var purse := Purse.for_fight(table.index_of(boxer), table.index_of(other), table.size(), boxer.division, table.is_champion(other))
-	return roundi(purse * Rivalries.purse_factor(season, boxer, other))
+	return roundi(purse * Rivalries.purse_factor(season, boxer, other) * Fans.purse_factor(boxer, other))
 
 
 ## The five purses he can offer [param other].

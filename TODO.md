@@ -12,7 +12,6 @@ earlier builds use the old numbers.
 |----|------|--------|------|-------|
 | 1  | Ringside commentary ticker | S | Idea | A line of commentary during a fight ("WHAT A RIGHT HAND!", "HE'S IN TROUBLE!") from what is happening: big punches, knockdowns, one-twos, a man on the ropes, the last round. |
 | 2  | End of a career: retirement for the player's boxer, with a career summary | M | Left over | Today he never retires; skills fade from 32. A RETIRE option (and a forced one at 39) with his record, titles, earnings and best wins. |
-| 3  | Popularity and fan base | M | Idea | Wins, knockouts and exciting fights build his fans; fans mean bigger purses, louder crowds and better sponsors. Ties in with rivalries. |
 | 5  | Weigh-in and press conference | M | Idea | The week of a fight: a stare-down scene before the fight. Miss the weight and pay a fine and lose some stamina on the night. |
 | 6  | Training camp focus | M | Idea | Study the next opponent: a camp against his style gives a small edge against it, so who he fights changes how he trains. |
 | 7  | Ring walk | M | Idea | A short entrance before big fights: the spotlight, the crowd on its feet, the belt carried in. |
@@ -46,3 +45,4 @@ earlier builds use the old numbers.
 | The career page redesigned: menu column, tiles, skill bars | M | 0.1.56 |
 | The newspaper looks like a newspaper: ink on paper, masthead, photo, columns | M | 0.1.57 |
 | Mandatory challengers: due after nine months, stripped after twelve | M | 0.1.58 |
+| Popularity and fans: bigger purses, louder crowds, better sponsors | M | 0.1.59 |

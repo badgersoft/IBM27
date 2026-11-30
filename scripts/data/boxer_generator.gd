@@ -294,6 +294,7 @@ func generate_player(division: Divisions.Id) -> BoxerData:
 	b.nickname = ""
 	b.birth_month = _rng.randi_range(0, 11)
 	b.start_health = 90.0
+	b.fans = Fans.PLAYER_START
 	return b
 
 

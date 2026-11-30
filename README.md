@@ -653,6 +653,18 @@ LEADS THEIR SERIES 2-0."). The round-up gives each fight one line, how it
 ended included ("COLON BEAT LYSENKO (KO R2), LEADS 2-0."; any decision is
 just "(POINTS)").
 
+**Fans.** Every boxer has a fan base: a champion hundreds of thousands, a
+man at the bottom a thousand or so, and a new career's boxer a few
+hundred. Wins grow it (more by knockout, far more for winning a title),
+and so do exciting fights (rated 8 or more); a defeat or a dull fight
+(under 4) loses some, and a month without a fight a few more drift away.
+The more famous the two men (on a scale from a thousand fans to a million),
+the bigger the purse (up to 30% more), the louder the crowd, and - for the
+player - the more sponsors call and the more they pay (up to half as much
+again). His fans show on the career page (under OVERALL) and in the news
+after each fight ("YOUR FANS: +2.1K, NOW 9.4K FANS"); everyone's are on his
+profile.
+
 **Rivalries.** Two men who have fought build up bad blood: every meeting
 adds some, a split or majority decision or a draw more, each knockdown
 more, a title fight more, and every rematch more again; it fades by half

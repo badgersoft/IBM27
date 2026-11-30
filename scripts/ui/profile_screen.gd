@@ -168,7 +168,7 @@ func _show() -> void:
 	if not b.nickname.is_empty():
 		var nick := UiTheme.label("\"%s\"" % b.nickname.to_upper(), UiTheme.BODY, Palette.UI_GOLD)
 		_content.add_child(UiTheme.place(nick, 24, 72, 640, UiTheme.ROW_H))
-	var where := "%s  -  %d OF %d" % [b.division_name().to_upper(), _index + 1, roster.size()]
+	var where := "%s - %d OF %d - %s" % [b.division_name().to_upper(), _index + 1, roster.size(), Fans.text(b)]
 	if not GameState.profile_list.is_empty():
 		where = "%s  -  POUND FOR POUND NO. %d" % [b.division_name().to_upper(), _index + 1]
 	var where_label := UiTheme.label(where, UiTheme.BODY, Palette.UI_TEXT_DIM, HORIZONTAL_ALIGNMENT_RIGHT)

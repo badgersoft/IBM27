@@ -160,7 +160,7 @@ func _build_hero() -> void:
 		sponsor = "%d MONTHS" % int(_career.sponsor["months_left"])
 		sponsor_note = str(_career.sponsor["name"]).to_upper()
 	var tiles := [
-		["OVERALL", str(b.overall()), Palette.UI_GOLD, ""],
+		["OVERALL", str(b.overall()), Palette.UI_GOLD, Fans.text(b)],
 		["RANKING", table.rank_text(b), Palette.UI_TEXT, Rankings.TIER_NAMES[table.tier_of(b)].to_upper()],
 		["RECORD", b.record(), Palette.UI_TEXT, "%d KO" % b.kos],
 		["HEALTH", "%d%%" % roundi(b.condition), health_colour, Facilities.condition_text(b.condition)],

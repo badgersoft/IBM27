@@ -263,6 +263,8 @@ func _build_rosters() -> void:
 	var business_rng := RandomNumberGenerator.new()
 	business_rng.seed = BUSINESS_SEED
 	var used_managers: Array[String] = []
+	var fans_rng := RandomNumberGenerator.new()
+	fans_rng.seed = BUSINESS_SEED + 17
 	var next_id := 1
 	for id in order:
 		var seed_value: int = Divisions.get_division(id)["roster_seed"]
@@ -283,6 +285,7 @@ func _build_rosters() -> void:
 			used_managers.append("%s %s" % [b.manager.first_name, b.manager.last_name])
 			b.earnings = Career.estimate_earnings(b, i, roster.size(), table.is_champion(b), business_rng)
 			b.birth_month = business_rng.randi_range(0, 11)
+			b.fans = Fans.starting(b, i, roster.size(), fans_rng)
 		rankings[id] = table
 
 
@@ -446,6 +449,12 @@ func load_career(path: String) -> bool:
 		var table := Rankings.new(division_id, ranked, ranking_mode, true)
 		table.champion = by_id.get(save.champions[division_id], null)
 		table.last_defence_month = save.last_defences[division_id]
+		# Saves from before fans (0.1.59) get a fan base by standing.
+		var fans_rng := RandomNumberGenerator.new()
+		fans_rng.seed = BUSINESS_SEED + 17
+		for i in table.boxers.size():
+			if table.boxers[i].fans <= 0:
+				table.boxers[i].fans = Fans.PLAYER_START if table.boxers[i].is_player else Fans.starting(table.boxers[i], i, table.size(), fans_rng)
 		table.last_mandatory_month = save.last_mandatories[division_id] if division_id < save.last_mandatories.size() else save.season.get("month", 0)
 		rankings.append(table)
 	var player: BoxerData = by_id[int(save.career["boxer"])]

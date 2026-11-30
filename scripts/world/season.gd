@@ -271,6 +271,9 @@ func add_fixture(f: Fixture) -> void:
 		f.venue = mini(f.venue + 1, Venues.Id.GRAND_ARENA)
 		if player == null or not f.involves(player):
 			f.purse = roundi(f.purse * Rivalries.purse_factor(self, f.red, f.blue))
+	# Famous men draw bigger purses (the player's offer allowed for it).
+	if player == null or not f.involves(player):
+		f.purse = roundi(f.purse * Fans.purse_factor(f.red, f.blue))
 	# Kept in order of month, then title fights first, then heaviest
 	# division first and the best-ranked fights first within it.
 	fixtures.append(f)
@@ -349,6 +352,13 @@ func complete(f: Fixture, sim: FightSim) -> void:
 	f.result = sim.result
 	f.summary = summary
 	f.excitement = Excitement.rate(sim)
+	var gained := Fans.after_fight(f)
+	if player != null and f.involves(player):
+		var mine: int = gained[0] if f.red == player else gained[1]
+		if mine > 0:
+			player_notes.append("YOUR FANS: +%s, NOW %s." % [Fans.count_text(mine), Fans.text(player)])
+		elif mine < 0:
+			player_notes.append("YOUR FANS: %s LEFT, NOW %s." % [Fans.count_text(-mine), Fans.text(player)])
 	f.sim = null
 
 
@@ -410,6 +420,8 @@ func finish_month() -> Dictionary:
 			var next := booking(b)
 			var in_camp: bool = b.last_fight_month == month or (next != null and next.month - month <= 1)
 			Training.month(b, in_camp, b.is_player, table.index_of(b) <= Training.TOP_PLACES)
+			if b.last_fight_month != month:
+				Fans.fade(b)
 			if posmod(month, 12) == b.birth_month:
 				b.age += 1
 			if next == null and not b.is_player and _retires(b):
@@ -449,6 +461,7 @@ func _retire(b: BoxerData, table: Rankings) -> void:
 	fresh.manager = _generator.generate_manager(fresh)
 	fresh.last_fight_month = month
 	fresh.earnings = Career.estimate_earnings(fresh, table.size() - 1, table.size(), false, _rng)
+	fresh.fans = _rng.randi_range(Fans.PROSPECT_FANS.x, Fans.PROSPECT_FANS.y)
 	table.replace(b, fresh)
 	retired.append(b)
 	var line := "%s (%d) RETIRES WITH A RECORD OF %s." % [b.display_name().to_upper(), b.age, b.record()]
