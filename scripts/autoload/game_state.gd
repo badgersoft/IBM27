@@ -380,6 +380,7 @@ func save_career() -> bool:
 		save.division_sizes.append(t.size())
 		save.champions.append(t.champion.id if t.champion != null else -1)
 		save.last_defences.append(t.last_defence_month)
+		save.last_mandatories.append(t.last_mandatory_month)
 	save.retired.assign(season.retired)
 	save.season = season.to_dict()
 	save.career = career.to_dict()
@@ -445,6 +446,7 @@ func load_career(path: String) -> bool:
 		var table := Rankings.new(division_id, ranked, ranking_mode, true)
 		table.champion = by_id.get(save.champions[division_id], null)
 		table.last_defence_month = save.last_defences[division_id]
+		table.last_mandatory_month = save.last_mandatories[division_id] if division_id < save.last_mandatories.size() else save.season.get("month", 0)
 		rankings.append(table)
 	var player: BoxerData = by_id[int(save.career["boxer"])]
 	season = Season.new(rankings, SEASON_SEED)

@@ -187,6 +187,9 @@ func _build_next_fight() -> void:
 		var hint := "SEE SCHEDULE TO FIND ONE"
 		if not _career.can_arrange(_season):
 			hint = "YOU CAN ARRANGE ONE FROM %s" % Season.date_text(_career.free_from(_season))
+		var mandatory := _career.mandatory_challenger(_season)
+		if mandatory != null:
+			hint = "MANDATORY: %s BY %s" % [mandatory.last_name.to_upper(), _short_date(_career.mandatory_deadline(_season))]
 		panel.add_child(UiTheme.place(UiTheme.label("NONE ARRANGED", UiTheme.LARGE, Palette.UI_TEXT), PAD, 40, w, UiTheme.LARGE))
 		panel.add_child(UiTheme.place(UiTheme.label(hint, UiTheme.BODY, Palette.UI_TEXT_DIM), PAD, 88, w, UiTheme.ROW_H))
 		return

@@ -436,6 +436,19 @@ The season starts in January 2027 and runs a month at a time:
   least once a year. If a champion retires the title is vacant, and the
   two best contenders fight for it as soon as both are free (until then
   neither takes another fight).
+* **Mandatory challengers.** The champion's mandatory challenger is the
+  best of the top three contenders he hasn't fought in the last 18 months
+  (usually the No. 1). Nine months after he last faced him (or won the
+  title) the mandatory defence is due: his next fight is for the title
+  against that man, booked as soon as both are free (FIXTURES and the tale
+  of the tape say MANDATORY). A protective manager may duck a challenger
+  clearly better than his man - and a champion who hasn't faced his
+  mandatory challenger 12 months on is **stripped**: the title goes vacant
+  and the paper says why. As champion the player is warned ("MANDATORY
+  DEFENCE DUE: FIGHT KOZLOV BY MAY 2027 OR BE STRIPPED"), the challenger
+  offers him the fight, and the career page's next-fight panel names the
+  man and the deadline; as the No. 1, the champion offers him the fight
+  (and isn't stripped if the player turns it down).
 * **Fight night** is the end of the month. The **Fixtures** screen is a
   fight-night board: a column for each division, each fight a card (the
   rounds and venue, each corner's ranking, name and record, the purse;

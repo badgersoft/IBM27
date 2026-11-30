@@ -62,7 +62,7 @@ func _init(f: Fixture, rankings: Array[Rankings], clickable: bool, show_month: b
 	# Top line: (month,) rounds and venue; the belt or YOUR FIGHT on the right.
 	var top := "%d ROUNDS  -  %s" % [f.rounds, Venues.venue_name(f.venue).to_upper()]
 	if f.title:
-		top = "IBC TITLE  -  " + top
+		top = "MANDATORY TITLE DEFENCE" if f.mandatory else "IBC TITLE  -  " + Venues.venue_name(f.venue).to_upper()
 	if show_month and not f.is_done():
 		top = "%s  -  %s" % [Season.short_month(f.month), top]
 	add_child(UiTheme.place(UiTheme.label(top, UiTheme.CAPTION, Palette.UI_GOLD if f.title else Palette.UI_TEXT_DIM), PAD, TOP_Y, W - PAD * 2 - 96, UiTheme.CAPTION))

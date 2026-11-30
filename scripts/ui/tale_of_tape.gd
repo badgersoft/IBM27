@@ -46,6 +46,8 @@ func setup(red: BoxerData, blue: BoxerData, venue_id: int, rounds: int, title_fi
 		bill = "%d ROUNDS  -  EXHIBITION  -  %s" % [rounds, Venues.venue_name(venue_id).to_upper()]
 	if grudge:
 		bill = "GRUDGE MATCH  -  " + bill
+	if GameState.fixture != null and GameState.fixture.mandatory:
+		bill = "MANDATORY DEFENCE  -  " + bill
 	add_child(UiTheme.place(UiTheme.label(bill, UiTheme.CAPTION, Palette.UI_GOLD if grudge else Palette.UI_TEXT_DIM, HORIZONTAL_ALIGNMENT_CENTER), 0, 40 if grudge else 44, W, UiTheme.CAPTION))
 	var back := Button.new()
 	back.text = "BACK"

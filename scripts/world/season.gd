@@ -52,6 +52,8 @@ var player_division: int = Divisions.Id.MIDDLEWEIGHT
 var player: BoxerData = null
 var player_requests: Array[int] = []
 var player_winnings := 0
+## News for the player's career from the month end (his title stripped...).
+var player_notes: Array[String] = []
 
 var _rankings: Array[Rankings]
 var _rng := RandomNumberGenerator.new()
@@ -76,6 +78,9 @@ func start() -> void:
 	var first := -WARM_UP - Matchmaker.CAMP_MONTHS
 	for table in _rankings:
 		table.last_defence_month = first
+		# A mandatory fought some time in the last six months, so the
+		# champions come due at different times.
+		table.last_mandatory_month = -_rng.randi_range(0, 6)
 		for b in table.boxers:
 			b.last_fight_month = first - _rng.randi_range(START_LAST_FIGHT.x, START_LAST_FIGHT.y)
 	for m in range(first, 1):
@@ -188,6 +193,12 @@ func book_player_fight(me: BoxerData, other: BoxerData, purse: int) -> Fixture:
 	var vacant := table.champion == null and top.has(me) and top.has(other)
 	var f := _matchmaker.terms(me, other, table.is_champion(other) or vacant)
 	f.vacant = vacant
+	# Champion against No. 1 with the mandatory defence due: this is it.
+	var challenger := Matchmaker.mandatory_challenger(table, self, month)
+	var champ_v_top := table.is_champion(me) and other == challenger or table.is_champion(other) and me == challenger
+	f.mandatory = champ_v_top and Matchmaker.mandatory_due(table, month + Matchmaker.CAMP_MONTHS)
+	if f.mandatory:
+		f.title = true
 	f.purse = purse
 	f.month = month + Matchmaker.CAMP_MONTHS
 	f.arranged = month
@@ -211,6 +222,39 @@ func free_players_rivals() -> void:
 		var f := booking(table.boxers[j])
 		if f != null and f.month > month and not f.title:
 			cancel_fixture(f)
+
+
+## True if a mandatory defence is booked (not yet fought) in [param division].
+func mandatory_booked(division: int) -> bool:
+	for f in fixtures:
+		if f.mandatory and f.division == division and not f.is_done():
+			return true
+	return false
+
+
+## Strips any champion who has gone Matchmaker.STRIP_AFTER months without
+## facing his mandatory challenger (and has no mandatory booked); the title
+## goes vacant. Not if the No. 1 is the player, who chose not to take it.
+func _strip_champions() -> void:
+	for table in _rankings:
+		var champ := table.champion
+		if champ == null or mandatory_booked(table.division):
+			continue
+		if month - table.last_mandatory_month < Matchmaker.STRIP_AFTER:
+			continue
+		var challenger := Matchmaker.mandatory_challenger(table, self, month)
+		if challenger == null:
+			continue
+		if challenger.is_player:
+			table.last_mandatory_month = month   # He was asked; the champion is free.
+			continue
+		table.champion = null
+		var line := "%s IS STRIPPED OF THE IBC %s TITLE FOR NOT FACING HIS MANDATORY CHALLENGER, %s." % [
+				champ.display_name().to_upper(), Divisions.division_name(table.division).to_upper(), challenger.display_name().to_upper()]
+		notes.append(line)
+		if champ.is_player:
+			player_notes.append("YOU HAVE BEEN STRIPPED OF THE IBC %s TITLE FOR NOT FACING %s." % [
+					Divisions.division_name(table.division).to_upper(), challenger.display_name().to_upper()])
 
 
 func has_vacant_title_fight(division: int) -> bool:
@@ -291,6 +335,9 @@ func complete(f: Fixture, sim: FightSim) -> void:
 	summary["big_punches"] = sim.red.fight_stats["big"] + sim.blue.fight_stats["big"]
 	if f.title and (summary["retained"] or summary["new_champion"]):
 		_rankings[f.division].last_defence_month = f.month
+		# Against the No. 1 (or a new champion): the mandatory is done.
+		if f.mandatory or summary["new_champion"] or 1 in [before[0], before[1]]:
+			_rankings[f.division].last_mandatory_month = f.month
 	f.red.last_fight_month = f.month
 	f.blue.last_fight_month = f.month
 	if player != null and f.involves(player):
@@ -357,6 +404,7 @@ func play_month() -> Dictionary:
 ## newspaper.
 func finish_month() -> Dictionary:
 	notes.clear()
+	_strip_champions()
 	for table in _rankings:
 		for b in table.boxers.duplicate():
 			var next := booking(b)

@@ -15,6 +15,7 @@ var month := 0                 ## Season month it is fought at the end of.
 var arranged := 0              ## Season month it was arranged in.
 var title := false             ## The IBC title is on the line.
 var vacant := false            ## ...and nobody holds it (both men are challengers).
+var mandatory := false         ## ...a mandatory defence against the No. 1 (Matchmaker).
 var rounds := 6
 var purse := 0
 var venue := 0
@@ -104,6 +105,7 @@ func to_dict() -> Dictionary:
 		"red": red.id, "blue": blue.id, "division": division, "month": month, "arranged": arranged,
 		"title": title, "vacant": vacant, "rounds": rounds, "purse": purse, "venue": venue,
 		"result": result, "summary": saved_summary, "excitement": excitement, "watched": watched,
+		"mandatory": mandatory,
 	}
 
 
@@ -127,4 +129,5 @@ static func from_dict(d: Dictionary, by_id: Dictionary) -> Fixture:
 			f.summary[key] = by_id[int(f.summary[key])]
 	f.excitement = float(d["excitement"])
 	f.watched = d["watched"]
+	f.mandatory = d.get("mandatory", false)
 	return f

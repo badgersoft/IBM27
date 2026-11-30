@@ -148,6 +148,10 @@ func end_month(season: Season) -> void:
 		money += season.player_winnings
 		_log("PURSE BANKED: %s." % Purse.money_text(season.player_winnings))
 		season.player_winnings = 0
+	for line in season.player_notes:
+		_log(line)
+	season.player_notes.clear()
+	_warn_mandatory(season)
 	week = 0
 	trained = -1
 	last_gains = {}
@@ -163,6 +167,31 @@ func end_month(season: Season) -> void:
 			sponsor = {}
 	_new_sponsor_offers(season)
 	_learn_special_punch()
+
+
+## As champion with his mandatory defence due (Matchmaker.MANDATORY_DUE)
+## and not yet arranged: who he must fight, and by when.
+func _warn_mandatory(season: Season) -> void:
+	var challenger := mandatory_challenger(season)
+	if challenger == null:
+		return
+	_log("MANDATORY DEFENCE DUE: FIGHT %s BY %s OR BE STRIPPED." % [challenger.display_name().to_upper(), Season.date_text(mandatory_deadline(season))])
+
+
+## His mandatory challenger if he is champion and the defence is due and
+## not yet arranged, else null.
+func mandatory_challenger(season: Season) -> BoxerData:
+	var table := season.rankings_of(boxer)
+	if not table.is_champion(boxer) or season.mandatory_booked(boxer.division):
+		return null
+	if not Matchmaker.mandatory_due(table, season.month + Matchmaker.CAMP_MONTHS):
+		return null
+	return Matchmaker.mandatory_challenger(table, season, season.month)
+
+
+## The month he is stripped if he hasn't fought his mandatory by then.
+func mandatory_deadline(season: Season) -> int:
+	return season.rankings_of(boxer).last_mandatory_month + Matchmaker.STRIP_AFTER
 
 
 ## The special punch (see SPECIAL_POWER), once he is ready for it.

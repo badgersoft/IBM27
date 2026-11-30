@@ -4,6 +4,26 @@ Every build bumps the last number of the version while the game is a
 prototype. The version lives in `project.godot` (`application/config/version`)
 and is shown on the main menu.
 
+## 0.1.58
+
+* Mandatory challengers (TODO 4). Each champion's mandatory challenger is
+  the best of the top three contenders he hasn't fought in 18 months
+  (usually the No. 1). Nine months after he last faced him (or won the
+  title) the mandatory defence is due and is booked as soon as both are
+  free (marked MANDATORY on the fight card and the tale of the tape, and
+  in the paper's title story). A protective manager may duck a challenger
+  clearly better than his man; a champion still without his mandatory 12
+  months on is stripped and the title goes vacant (the paper reports it).
+  The player as champion is warned in the news and on the career page,
+  and the challenger offers him the fight; if he lets it run out he is
+  stripped. In a three-year test each division had two or three
+  mandatory defences, each against a different man, and with protective,
+  weaker champions two were stripped.
+* Fight cards: a title fight's top line is "IBC TITLE - GRAND ARENA" (or
+  "MANDATORY TITLE DEFENCE"), which always fits.
+* Saves keep when each champion last faced his mandatory challenger
+  (older saves start the count from the month they were saved).
+
 ## 0.1.57
 
 * The newspaper looks like a newspaper: dark ink on an off-white sheet,

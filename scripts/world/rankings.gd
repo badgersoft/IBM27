@@ -80,6 +80,9 @@ var boxers: Array[BoxerData] = []
 var champion: BoxerData = null
 ## Season month the title was last on the line (see Season).
 var last_defence_month := -99
+## When the champion last fought his mandatory challenger, the No. 1, for
+## the title (or won it): see Matchmaker.MANDATORY_DUE.
+var last_mandatory_month := -99
 
 
 ## [param keep_points] keeps each boxer's ranking points (a loaded career).

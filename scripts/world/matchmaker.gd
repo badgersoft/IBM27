@@ -40,6 +40,17 @@ extends RefCounted
 ## defends at least once a year; he often does sooner (VOLUNTARY_DEFENCE). A vacant title is fought for by the
 ## two best contenders as soon as both are free; until then neither is
 ## booked for anything else.
+##
+## Mandatory challengers: the best of the top three contenders the champion
+## has not fought in the last MANDATORY_REMATCH months (usually the No. 1)
+## is his mandatory challenger. MANDATORY_DUE months after the champion last fought his No. 1
+## (or won the title), the mandatory defence is due: his next fight is for
+## the title against whoever is No. 1, booked as soon as both are free, and
+## neither takes another fight meanwhile. A protective manager ducks a
+## challenger clearly better than his man (PROTECTIVE_REFUSES); a champion
+## who has still not faced his No. 1 STRIP_AFTER months on is stripped of
+## the title (Season), which goes vacant. When the player is the champion
+## or the No. 1, the other man asks him for the fight instead.
 
 const CAMP_MONTHS := 2
 const RECOVERY_MONTHS := 1
@@ -59,6 +70,9 @@ const PROTECTIVE_REFUSES := 4
 const MONEY_SECOND_CHOICE := 0.25
 const DEFENCE_DUE := 9
 const VOLUNTARY_DEFENCE := 0.6
+const MANDATORY_DUE := 9
+const STRIP_AFTER := 12
+const MANDATORY_REMATCH := 18
 ## A manager whose pick is the player's boxer keeps his man free for him,
 ## but offers the fight only this often, and no more than
 ## MAX_PLAYER_REQUESTS offer in a month.
@@ -103,6 +117,31 @@ func arrange(month: int) -> Array[Fixture]:
 			made.append(_book(top[0], top[1], month, fight_month, true))
 		else:
 			for b in top:
+				if _season.booking(b) == null:
+					_reserved.append(b)
+
+	# Mandatory defences that are due.
+	for table in _rankings:
+		var champ := table.champion
+		if champ == null or not mandatory_due(table, fight_month) or _season.mandatory_booked(table.division):
+			continue
+		var challenger := mandatory_challenger(table, _season, month)
+		if challenger == null:
+			continue
+		if champ.is_player or challenger.is_player:
+			# The player decides his own fights: the other man asks him.
+			var other := challenger if champ.is_player else champ
+			if _available(other, month) and not _season.player_requests.has(other.id):
+				_season.player_requests.append(other.id)
+			_reserved.append(other)
+			continue
+		if champ.manager.type == ManagerData.Type.PROTECTIVE and challenger.overall() > champ.overall() + PROTECTIVE_REFUSES:
+			continue   # Ducked - and he will be stripped if he keeps it up.
+		if _available(champ, month) and _available(challenger, month):
+			made.append(_book(champ, challenger, month, fight_month, false, true))
+		else:
+			# They wait for each other.
+			for b in [champ, challenger]:
 				if _season.booking(b) == null:
 					_reserved.append(b)
 
@@ -258,15 +297,34 @@ func _purse_with(b: BoxerData, other: BoxerData) -> int:
 			_rankings[division].size(), division, false)
 
 
-func _book(a: BoxerData, b: BoxerData, month: int, fight_month: int, vacant: bool) -> Fixture:
-	var title := vacant
-	if not vacant and a.division == b.division:
+## [param table]'s champion's mandatory challenger in [param month] (see
+## the top of the file), or null if there is no champion.
+static func mandatory_challenger(table: Rankings, season: Season, month: int) -> BoxerData:
+	if table.champion == null:
+		return null
+	var top := table.contenders(3)
+	for c in top:
+		if not season.fought_recently(table.champion, c, month - MANDATORY_REMATCH):
+			return c
+	return top[0] if not top.is_empty() else null
+
+
+## True if [param table]'s champion is due his mandatory defence by
+## [param fight_month].
+static func mandatory_due(table: Rankings, fight_month: int) -> bool:
+	return table.champion != null and fight_month - table.last_mandatory_month >= MANDATORY_DUE
+
+
+func _book(a: BoxerData, b: BoxerData, month: int, fight_month: int, vacant: bool, mandatory: bool = false) -> Fixture:
+	var title := vacant or mandatory
+	if not vacant and not mandatory and a.division == b.division:
 		var table := _rankings[a.division]
 		var champ: BoxerData = a if table.is_champion(a) else (b if table.is_champion(b) else null)
 		if champ != null:
 			title = fight_month - table.last_defence_month >= DEFENCE_DUE or _rng.randf() < VOLUNTARY_DEFENCE
 	var f := terms(a, b, title)
 	f.vacant = vacant
+	f.mandatory = mandatory
 	f.month = fight_month
 	f.arranged = month
 	_season.add_fixture(f)

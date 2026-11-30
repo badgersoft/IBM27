@@ -287,6 +287,8 @@ static func _title_story(f: Fixture, rng: RandomNumberGenerator) -> Dictionary:
 		elif f.summary.get("new_champion", false):
 			won = "BECOME THE NEW IBC %s CHAMPION" % _division(f)
 		text = "%s %s %s AT THE %s TO %s." % [_full(winner), _how(f), _full(other), _venue(f), won]
+	if f.mandatory:
+		text += " IT WAS A MANDATORY DEFENCE AGAINST THE NO. 1 CONTENDER."
 	text += " " + _purse_line(f)
 	return {"title": title, "text": text}
 
