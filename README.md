@@ -653,6 +653,21 @@ LEADS THEIR SERIES 2-0."). The round-up gives each fight one line, how it
 ended included ("COLON BEAT LYSENKO (KO R2), LEADS 2-0."; any decision is
 just "(POINTS)").
 
+**The Hall of Fame** (HALL OF FAME on the career page, or from POUND FOR
+POUND) keeps the season's history. CHAMPIONS lists every IBC title reign
+in each division, newest first - when it began and ended, how (LOST,
+RETIRED or STRIPPED) and its defences, the champion now in gold. RECORDS
+has the all-time records - the fastest knockout, the best fight, the most
+knockdowns in a fight, the biggest purse, the most title defences and the
+longest reign - with who set them and when, and in a career where the
+player's boxer stands: his title defences, wins and knockouts and his place
+among every boxer there has been. HALL OF FAME lists the greats, inducted
+when they retire: anyone who held the IBC title, or won 30 fights at 80% or
+better (the paper says so when one goes in).
+
+![The Hall of Fame: champions](docs/screenshots/hall_of_fame.png)
+![The Hall of Fame: records](docs/screenshots/hall_of_fame_records.png)
+
 **Fans.** Every boxer has a fan base: a champion hundreds of thousands, a
 man at the bottom a thousand or so, and a new career's boxer a few
 hundred. Wins grow it (more by knockout, far more for winning a title),

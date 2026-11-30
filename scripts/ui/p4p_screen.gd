@@ -62,6 +62,14 @@ func _ready() -> void:
 	UiTheme.place(back, FRAME_SIZE.x - 16 - 192, 16, 192, 48)
 	back.pressed.connect(_go_back)
 	_frame.add_child(back)
+	var hall := Button.new()
+	hall.text = "HALL OF FAME"
+	hall.focus_mode = Control.FOCUS_ALL
+	UiTheme.place(hall, back.position.x - 16 - 256, 16, 256, 48)
+	hall.pressed.connect(func() -> void:
+		GameState.hall_back = "res://scenes/p4p.tscn"
+		get_tree().change_scene_to_file("res://scenes/hall_of_fame.tscn"))
+	_frame.add_child(hall)
 	back.grab_focus()
 	_build_table()
 	if _opened >= 0 and _opened < _rows.size():

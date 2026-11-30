@@ -7,6 +7,8 @@ extends Control
 ##   y  80  +- menu -+  +-- boxer (1008 x 176): portrait, name, six tiles ---+
 ##          |SCHEDULE|  +-- NEXT FIGHT (496 x 152) --+ +-- FIGHT OFFERS -----+
 ##          |FIXTURES|  +-- TRAINING THIS WEEK (1008 x 344) -----------------+
+##          |FACILIT.|  (menu: SCHEDULE, FIXTURES, FACILITIES, BOXERS,
+##          |HALL OF |   HALL OF FAME, NEWS, SAVE, MAIN MENU)
 ##          |  ...   |  |  six skill bars, this week's gains                 |
 ##          |        |  |  [WEIGHTS] [SPEED] [STAMINA] [PUNCHING] [RECOVERY]  |
 ##          |NEXT    |  |  the latest news                                   |
@@ -315,7 +317,7 @@ func _build_menu() -> void:
 	var items := [
 		["SCHEDULE", _open.bind("res://scenes/schedule.tscn")], ["FIXTURES", _open.bind("res://scenes/fixtures.tscn")],
 		["FACILITIES", _open.bind("res://scenes/facilities.tscn")], ["BOXERS", _open.bind("res://scenes/roster.tscn")],
-		["NEWS", _news], ["SAVE", _save], ["MAIN MENU", _to_menu],
+		["HALL OF FAME", _hall], ["NEWS", _news], ["SAVE", _save], ["MAIN MENU", _to_menu],
 	]
 	for i in items.size():
 		var b := Button.new()
@@ -358,6 +360,11 @@ func _next_week() -> void:
 		return
 	_career.end_week()
 	_build()
+
+
+func _hall() -> void:
+	GameState.hall_back = "res://scenes/career_home.tscn"
+	get_tree().change_scene_to_file("res://scenes/hall_of_fame.tscn")
 
 
 func _news() -> void:

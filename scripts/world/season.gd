@@ -54,6 +54,8 @@ var player_requests: Array[int] = []
 var player_winnings := 0
 ## News for the player's career from the month end (his title stripped...).
 var player_notes: Array[String] = []
+## Title reigns, records and the Hall of Fame.
+var history := History.new()
 
 var _rankings: Array[Rankings]
 var _rng := RandomNumberGenerator.new()
@@ -94,6 +96,7 @@ func start() -> void:
 				if f.title:
 					_rankings[f.division].last_defence_month = f.month
 				fixtures.erase(f)
+	history.begin(_rankings, 0)   # The champions' reigns, from January.
 
 
 # ----------------------------------------------------------------------------
@@ -249,6 +252,7 @@ func _strip_champions() -> void:
 			table.last_mandatory_month = month   # He was asked; the champion is free.
 			continue
 		table.champion = null
+		history.close(table.division, month, "STRIPPED")
 		var line := "%s IS STRIPPED OF THE IBC %s TITLE FOR NOT FACING HIS MANDATORY CHALLENGER, %s." % [
 				champ.display_name().to_upper(), Divisions.division_name(table.division).to_upper(), challenger.display_name().to_upper()]
 		notes.append(line)
@@ -352,6 +356,7 @@ func complete(f: Fixture, sim: FightSim) -> void:
 	f.result = sim.result
 	f.summary = summary
 	f.excitement = Excitement.rate(sim)
+	history.after_fight(f, f.month)
 	var gained := Fans.after_fight(f)
 	if player != null and f.involves(player):
 		var mine: int = gained[0] if f.red == player else gained[1]
@@ -469,6 +474,10 @@ func _retire(b: BoxerData, table: Rankings) -> void:
 		line = "IBC %s CHAMPION %s (%d) RETIRES. THE TITLE IS VACANT." % [
 				Divisions.division_name(table.division).to_upper(), b.display_name().to_upper(), b.age]
 	notes.append(line)
+	if was_champion:
+		history.close(table.division, month, "RETIRED")
+	if history.retired(b, month):
+		notes.append("%s IS INDUCTED INTO THE HALL OF FAME." % b.display_name().to_upper())
 	notes.append("NEW FACE: %s, %d, FROM %s, JOINS THE %sS." % [fresh.display_name().to_upper(), fresh.age,
 			fresh.city.to_upper(), Divisions.division_name(table.division).to_upper()])
 
@@ -490,6 +499,7 @@ func to_dict() -> Dictionary:
 		"fixtures": fixtures.map(func(f: Fixture) -> Dictionary: return f.to_dict()),
 		"papers": saved_papers,
 		"player_requests": player_requests, "player_winnings": player_winnings,
+		"history": history.to_dict(),
 	}
 
 
@@ -512,3 +522,7 @@ func load_dict(d: Dictionary, by_id: Dictionary) -> void:
 		papers.append(paper)
 	player_requests.assign(d["player_requests"])
 	player_winnings = int(d["player_winnings"])
+	history = History.new()
+	history.load_dict(d.get("history", {}))
+	if history.reigns.is_empty():
+		history.begin(_rankings, month)   # A save from before the history (0.1.60).

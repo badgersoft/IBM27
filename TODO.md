@@ -15,7 +15,6 @@ earlier builds use the old numbers.
 | 5  | Weigh-in and press conference | M | Idea | The week of a fight: a stare-down scene before the fight. Miss the weight and pay a fine and lose some stamina on the night. |
 | 6  | Training camp focus | M | Idea | Study the next opponent: a camp against his style gives a small edge against it, so who he fights changes how he trains. |
 | 7  | Ring walk | M | Idea | A short entrance before big fights: the spotlight, the crowd on its feet, the belt carried in. |
-| 8  | Hall of Fame and records | M | Idea | Fastest knockouts, most title defences, past champions of each division, and where the player's boxer stands among them. |
 | 9  | Moving between divisions | L | Idea | Move up or down a weight class mid-career: a weight cut that drains stamina, or carrying power up against bigger men. Titles in two divisions are a legacy goal. Mostly builds on what is there (rankings, purses, the schedule). |
 | 10 | Cuts and injuries | L | Idea | Cuts that open and bleed during a fight, a cutman between rounds, and a doctor who can stop it (a TKO). Bad nights can leave an injury that keeps him out for weeks or months, so a hard fight has a real cost. |
 | 11 | Technical decisions and no-contests (fights stopped early by cuts or clashes of heads) | L | Left over | Needs cuts first (10). |
@@ -46,3 +45,4 @@ earlier builds use the old numbers.
 | The newspaper looks like a newspaper: ink on paper, masthead, photo, columns | M | 0.1.57 |
 | Mandatory challengers: due after nine months, stripped after twelve | M | 0.1.58 |
 | Popularity and fans: bigger purses, louder crowds, better sponsors | M | 0.1.59 |
+| Hall of Fame and records: title reigns, all-time records, the greats | M | 0.1.60 |

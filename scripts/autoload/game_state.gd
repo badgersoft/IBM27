@@ -86,6 +86,8 @@ var profile_index := 0
 ## (the pound-for-pound list), and BACK returns to profile_back.
 var profile_list: Array[BoxerData] = []
 var profile_back := ""
+## Where BACK goes from the Hall of Fame.
+var hall_back := ""
 
 ## Options parsed from the command line.
 var options := {}

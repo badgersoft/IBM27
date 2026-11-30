@@ -4,6 +4,20 @@ Every build bumps the last number of the version while the game is a
 prototype. The version lives in `project.godot` (`application/config/version`)
 and is shown on the main menu.
 
+## 0.1.60
+
+* Hall of Fame and records (TODO 8): the season keeps its history
+  (scripts/world/history.gd, saved with a career): every IBC title reign
+  (when it began and ended, how, and its defences), the all-time records
+  (fastest knockout, best fight, most knockdowns in a fight, biggest purse,
+  most title defences, longest reign), and the Hall of Fame - a man goes in
+  when he retires if he held the title, or won 30 fights at 80% or better
+  (the paper reports it). A new HALL OF FAME screen (CHAMPIONS, RECORDS,
+  HALL OF FAME tabs), opened from the career page or POUND FOR POUND; in a
+  career its RECORDS page also shows where the player's boxer stands among
+  everyone there has been (title defences, wins, knockouts). Older saves
+  start their history from the month they were saved.
+
 ## 0.1.59
 
 * Popularity and fans (TODO 3; scripts/world/fans.gd). Every boxer has a
