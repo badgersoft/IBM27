@@ -63,6 +63,15 @@ preset under *Project > Export*.
   length, purse and venue (Small Town Gym, City Gym, Boxing Hall or Grand
   Arena) suit the better man's level, and a fight involving the champion is
   for his IBC title, at the Grand Arena (see *Rankings, titles and money*).
+* A big fight starts with a **ring walk**: a title fight, a grudge match,
+  the player's own fight once he is a professional, or two famous men. The
+  arena goes dark and a spotlight follows each man in from outside the ring
+  to his corner - the challenger first, his name in his corner's colour
+  ("IN THE BLUE CORNER"), then the champion, who holds the belt over his
+  head as the crowd roars (a grudge match's villain is booed). Tap to skip.
+
+  ![A ring walk](docs/screenshots/ring_walk.png)
+
 * The **tale of the tape** compares them. Tap, or wait 12 seconds, to ring the
   bell.
 * Fights come in four lengths: **3 rounds** (exhibition), **6** (amateur),
@@ -903,7 +912,7 @@ Command-line options read by the game (after `--`):
 | `--venue=<0-3>`            | 0 Small Town Gym, 1 City Gym, 2 Boxing Hall, 3 Grand Arena                                                                                                                                             |
 | `--rounds=<n>`             | Fight length: 3, 6, 10 or 12 rounds (normally set by the level)                                                                                                                                        |
 | `--capture=<png>`          | Fast-forward, save a screenshot and quit                                                                                                                                                               |
-| `--show=<moment>`          | What to capture: `menu`, `roster`, `profile`, `intro`, `fight`, `big` (a big punch), `onetwo` (a one-two), `special` (a special punch, with `--specials`), `taunt` (showing off), `break`, `count`, `announce`, `result`, `stats`, `pause`, `orders` (the orders between rounds, with `--manage`), `fixtures`, `paper`, `career_menu`, `p4p`, `exhibition`, `new_boxer`, `career`, `facilities`, `schedule` |
+| `--show=<moment>`          | What to capture: `menu`, `roster`, `profile`, `intro`, `fight`, `big` (a big punch), `onetwo` (a one-two), `special` (a special punch, with `--specials`), `ringwalk` (the ring walk, `--at` seconds in), `taunt` (showing off), `break`, `count`, `announce`, `result`, `stats`, `pause`, `orders` (the orders between rounds, with `--manage`), `fixtures`, `paper`, `career_menu`, `p4p`, `exhibition`, `new_boxer`, `career`, `facilities`, `schedule` |
 | `--open=<n>`               | With `p4p.tscn` and `--show=profile`, open the profile of pound-for-pound row n (0 = the best)                                                                                                         |
 | `--specials`               | A fight scene: red has the overhand right, blue the windmill                                                                                                                                            |
 | `--offer`                  | With `--show=schedule`, open the purse offer for the first opponent                                                                                                                                   |

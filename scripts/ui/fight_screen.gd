@@ -31,6 +31,26 @@ const ARENA_SCALE := 3
 const ARENA_POS := Vector2(4, 88)
 const MARGIN := 16
 const INTRO_AUTO_START := 12.0   ## Seconds before the fight starts by itself.
+## The ring walk before a big fight (see _wants_ring_walk): the arena goes
+## dark and a spotlight follows each man from outside the ring to his
+## corner, challenger first, the champion last with the belt held up.
+## WALK_SECONDS to walk in, WALK_HOLD at his corner; tap to skip.
+const WALK_SECONDS := 2.6
+const WALK_HOLD := 1.0
+const WALK_FROM := 36.0           ## Arena pixels outside the edge he starts.
+const WALK_FAME := 0.55           ## Two men this famous (on average) get one.
+const SPOTLIGHT_SHADER := """
+shader_type canvas_item;
+uniform vec2 centre = vec2(212.0, 100.0);
+uniform float radius = 34.0;
+uniform float darkness = 0.72;
+void fragment() {
+	vec2 p = UV * vec2(424.0, 168.0);
+	vec2 q = (p - centre) / vec2(1.0, 1.8);
+	float a = darkness * smoothstep(radius * 0.55, radius, length(q));
+	COLOR = vec4(0.0, 0.0, 0.02, a);
+}
+"""
 const RESULT_DELAY := 3.0        ## Seconds after the final bell before the verdict.
 const SCORECARD_REFRESH := 0.25
 ## How the crowd's cheering (Sfx.excite) answers each moment:
@@ -86,6 +106,13 @@ var _summary := {}
 
 var _serials := [-1, -1]
 var _intro_time := 0.0
+var _walk_time := -1.0            ## The ring walk's clock (< 0: not walking).
+var _walk_order: Array[int] = []  ## Corners in the order they walk.
+var _walk_index := -1
+var _walk_light: ColorRect
+var _walk_belt: BeltIcon
+var _walk_champion := -1          ## The corner carrying the belt (-1: none).
+var _walk_caption: Label          ## "IN THE RED CORNER" over his name.
 var _card_clock := 0.0
 var _result_clock := -1.0
 var _capturing := false
@@ -130,6 +157,8 @@ func _ready() -> void:
 
 	if GameState.options.has("capture"):
 		_run_capture()
+	elif _wants_ring_walk():
+		_start_ring_walk()
 
 
 ## The corner the player is in: his boxer's in his own fixture (or
@@ -145,6 +174,10 @@ static func _players_corner(red: BoxerData, blue: BoxerData) -> int:
 
 func _process(delta: float) -> void:
 	if _capturing or _pause != null:
+		return
+	if _walk_time >= 0.0:
+		_update_ring_walk(delta)
+		_update_banner(delta)
 		return
 	if sim.phase == FightSim.Phase.INTRO:
 		_intro_time += delta
@@ -173,7 +206,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif sim.phase == FightSim.Phase.INTRO and _pause == null:
 		var tapped: bool = event is InputEventMouseButton and event.pressed
 		if tapped or event.is_action_pressed("ui_accept"):
-			_begin_fight()
+			if _walk_time >= 0.0:
+				_end_ring_walk()   # Skip the walk: on to the tale of the tape.
+			else:
+				_begin_fight()
 			get_viewport().set_input_as_handled()
 
 
@@ -361,6 +397,119 @@ func _connect_sim() -> void:
 	sim.tactic_wanted.connect(func(_corner: int) -> void: _open_orders())
 	sim.shouted.connect(_on_shouted)
 	sim.fight_finished.connect(_on_fight_finished)
+
+
+# ============================================================================
+#  The ring walk
+# ============================================================================
+
+## A big fight gets a ring walk: a title fight, a grudge match, the
+## player's own fight once he is a professional, or two famous men.
+func _wants_ring_walk() -> bool:
+	if GameState.exhibition:
+		return false
+	var red := sim.red.data
+	var blue := sim.blue.data
+	if GameState.title_fight or Rivalries.is_rivalry(GameState.season, red, blue):
+		return true
+	if _human >= 0:
+		var me := red if _human == 0 else blue
+		return GameState.rankings_for(me).tier_of(me) == Rankings.Tier.PROFESSIONAL
+	return (Fans.fame(red) + Fans.fame(blue)) / 2.0 >= WALK_FAME
+
+
+func _start_ring_walk() -> void:
+	_walk_time = 0.0
+	_walk_index = -1
+	_walk_champion = -1
+	var table := GameState.rankings_for(sim.red.data)
+	if table.is_champion(sim.red.data):
+		_walk_champion = 0
+	elif table.is_champion(sim.blue.data):
+		_walk_champion = 1
+	# The champion walks last; with no champion, the red corner.
+	var last := _walk_champion if _walk_champion >= 0 else 0
+	_walk_order.assign([1 - last, last])
+	if is_instance_valid(_tape):
+		_tape.visible = false
+	for rig in view.rigs:
+		rig.visible = false
+	_walk_light = ColorRect.new()
+	_walk_light.size = Vector2(ArenaRenderer.SIZE)
+	_walk_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = SPOTLIGHT_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	_walk_light.material = material
+	view.arena.add_child(_walk_light)
+	_walk_caption = UiTheme.label("", UiTheme.LARGE, Palette.UI_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	UiTheme.outline(_walk_caption, 8)
+	_overlay.add_child(UiTheme.place(_walk_caption, 0, 120, _banner.size.x, UiTheme.LARGE))
+	if _walk_champion >= 0:
+		_walk_belt = BeltIcon.new(1)
+		_walk_belt.visible = false
+		view.arena.add_child(_walk_belt)
+
+
+## Moves the walk on by [param delta] seconds.
+func _update_ring_walk(delta: float) -> void:
+	_walk_time += delta
+	var per := WALK_SECONDS + WALK_HOLD
+	var i := int(_walk_time / per)
+	if i >= _walk_order.size():
+		_end_ring_walk()
+		return
+	var corner := _walk_order[i]
+	var rig := view.rigs[corner]
+	var f: Fighter = sim.fighters[corner]
+	if i != _walk_index:
+		# The next man comes out.
+		_walk_index = i
+		rig.visible = true
+		rig.facing = 1 if corner == 0 else -1
+		rig.play("move_forward", 1.0, true)
+		var champ := corner == _walk_champion
+		var title := Divisions.division_name(f.data.division).to_upper()
+		_walk_caption.text = ("THE IBC %s CHAMPION" % title) if champ else ("IN THE RED CORNER" if corner == 0 else "IN THE BLUE CORNER")
+		_show_banner(f.data.display_name().to_upper(), per, Palette.UI_GOLD if champ else (Palette.UI_RED if corner == 0 else Palette.UI_BLUE))
+		if corner == _villain:
+			Sfx.boo()
+		else:
+			Sfx.roar(1.0 if champ else 0.6)
+			Sfx.excite(1.0 if champ else 0.6, per)
+	var start_x := -WALK_FROM if corner == 0 else ArenaRenderer.SIZE.x + WALK_FROM
+	var t := clampf((_walk_time - i * per) / WALK_SECONDS, 0.0, 1.0)
+	var x := lerpf(start_x, f.x, 1.0 - pow(1.0 - t, 2.0))
+	view.place(corner, x)
+	if t >= 1.0 and not rig.current_anim() in ["victory", "ready"]:
+		rig.play("victory" if corner == _walk_champion else "ready", 1.0, true)
+	var head_y := ArenaRenderer.FIGHT_Y - f.height_px
+	(_walk_light.material as ShaderMaterial).set_shader_parameter("centre", Vector2(x, head_y + f.height_px * 0.5))
+	if _walk_belt != null:
+		_walk_belt.visible = corner == _walk_champion and t >= 1.0
+		_walk_belt.position = Vector2(roundf(x - BeltIcon.ART_W / 2.0), roundf(head_y - 18.0))
+
+
+## The walk is over (or skipped): lights up, both men in their corners, and
+## the tale of the tape.
+func _end_ring_walk() -> void:
+	_walk_time = -1.0
+	if is_instance_valid(_walk_light):
+		_walk_light.queue_free()
+	if is_instance_valid(_walk_belt):
+		_walk_belt.queue_free()
+	if is_instance_valid(_walk_caption):
+		_walk_caption.queue_free()
+	for i in 2:
+		view.rigs[i].visible = true
+		view.rigs[i].facing = 1 if i == 0 else -1
+		_serials[i] = -1   # Back to whatever the fight says.
+	_sync_rigs()
+	_banner.visible = false
+	if is_instance_valid(_tape):
+		_tape.visible = true
+	_intro_time = 0.0
 
 
 func _begin_fight() -> void:
@@ -711,6 +860,23 @@ func _run_capture() -> void:
 	var show: String = GameState.options.get("show", "fight")
 	var at := float(GameState.options.get("at", "20"))
 	await get_tree().process_frame
+
+	if show == "ringwalk":
+		# The ring walk, [param at] seconds in (try 5 for the champion).
+		_start_ring_walk()
+		var wt := 0.0
+		while wt < at and _walk_time >= 0.0:
+			_update_ring_walk(1.0 / 60.0)
+			for rig in view.rigs:
+				rig.advance(1.0 / 60.0)
+			view.arena.advance(1.0 / 60.0)
+			wt += 1.0 / 60.0
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(path)
+		print("Captured ", path, "  (ring walk)")
+		get_tree().quit()
+		return
 
 	if show != "intro":
 		_begin_fight()

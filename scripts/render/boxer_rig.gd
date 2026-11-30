@@ -93,6 +93,11 @@ func is_finished() -> bool:
 ## Starts an animation. Calling play() with the animation that is already
 ## running does nothing unless [param restart] is true, so it is safe to call
 ## every frame. [param duration_scale] > 1 plays slower, < 1 faster.
+## The animation playing now.
+func current_anim() -> String:
+	return _anim_name
+
+
 func play(anim_name: String, duration_scale: float = 1.0, restart: bool = false) -> void:
 	if not BoxerPoses.has_anim(anim_name):
 		push_error("BoxerRig: unknown animation '%s'" % anim_name)

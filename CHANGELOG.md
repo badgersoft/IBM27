@@ -4,6 +4,18 @@ Every build bumps the last number of the version while the game is a
 prototype. The version lives in `project.godot` (`application/config/version`)
 and is shown on the main menu.
 
+## 0.1.61
+
+* Ring walks (TODO 7): a big fight - a title fight, a grudge match, the
+  player's own fight once he is a professional, or two famous men -
+  starts with the lights going down and a spotlight following each man
+  in from outside the ring to his corner, challenger first ("IN THE BLUE
+  CORNER" over his name in his corner's colour), then the champion ("THE
+  IBC HEAVYWEIGHT CHAMPION"), who raises the belt over his head as the
+  crowd roars; a grudge match's villain is booed instead. About seven
+  seconds, then the tale of the tape; tap to skip. `--show=ringwalk`
+  captures one.
+
 ## 0.1.60
 
 * Hall of Fame and records (TODO 8): the season keeps its history
